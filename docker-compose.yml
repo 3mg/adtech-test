@@ -40,6 +40,21 @@ services:
       - ./:/var/www/html
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
+  vite:
+    build: .
+    command: sh -c "until [ -x node_modules/.bin/vite ]; do sleep 2; done; npm run dev"
+    working_dir: /var/www/html
+    env_file:
+      - .env
+    environment:
+      LARAVEL_SAIL: "1"
+      VITE_PORT: 5173
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/var/www/html
+      - node_modules:/var/www/html/node_modules
+
 volumes:
   mysql:
   vendor:

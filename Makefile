@@ -1,7 +1,7 @@
 DC := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 APP = $(DC) exec -T app
 
-.PHONY: all up down install migrate seed fresh test test-unit test-style build ensure-deps
+.PHONY: all up down install migrate seed fresh artisan test test-unit test-style build ensure-deps
 
 all: down up install fresh build
 
@@ -23,6 +23,9 @@ seed:
 
 fresh:
 	$(APP) php artisan migrate:fresh --seed --force
+
+artisan:
+	$(APP) php artisan $(cmd)
 
 down:
 	$(DC) down
