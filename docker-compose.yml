@@ -55,6 +55,54 @@ services:
       - .:/var/www/html
       - node_modules:/var/www/html/node_modules
 
+  worker:
+    build: .
+    command: sh -c "until [ -f vendor/autoload.php ]; do sleep 1; done; php artisan queue:work --sleep=1 --tries=1 --timeout=15"
+    volumes:
+      - .:/var/www/html
+      - ./.env.docker:/var/www/html/.env
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
+    env_file:
+      - .env.docker
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  proxy-ok-1:
+    image: vimagick/tinyproxy
+    expose:
+      - "8888"
+
+  proxy-ok-2:
+    image: vimagick/tinyproxy
+    expose:
+      - "8888"
+
+  proxy-http-auth:
+    image: vimagick/tinyproxy
+    volumes:
+      - ./docker/tinyproxy-auth.conf:/etc/tinyproxy/tinyproxy.conf:ro
+    expose:
+      - "8888"
+
+  proxy-socks4:
+    image: wernight/dante
+    expose:
+      - "1080"
+
+  proxy-socks5:
+    image: wernight/dante
+    expose:
+      - "1080"
+
+  proxy-mtproxy:
+    image: telegrammessenger/proxy
+    environment:
+      SECRET: "0123456789abcdef0123456789abcdef"
+    expose:
+      - "443"
+
 volumes:
   mysql:
   vendor:

@@ -28,6 +28,12 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $proxies = [
+            ['type' => ProxyType::Http, 'host' => 'proxy-ok-1', 'port' => 8888],
+            ['type' => ProxyType::Http, 'host' => 'proxy-ok-2', 'port' => 8888],
+            ['type' => ProxyType::Http, 'host' => 'proxy-http-auth', 'port' => 8888, 'username' => 'wrong', 'password' => 'wrong'],
+            ['type' => ProxyType::Socks4, 'host' => 'proxy-socks4', 'port' => 1080],
+            ['type' => ProxyType::Socks5, 'host' => 'proxy-socks5', 'port' => 1080],
+            ['type' => ProxyType::Mtproxy, 'host' => 'proxy-mtproxy', 'port' => 443, 'config' => ['secret' => '0123456789abcdef0123456789abcdef']],
             ['type' => ProxyType::Http, 'host' => '127.0.0.1', 'port' => 8080],
             ['type' => ProxyType::Http, 'host' => '127.0.0.1', 'port' => 8081, 'username' => 'user', 'password' => 'pass'],
             ['type' => ProxyType::Socks4, 'host' => '127.0.0.1', 'port' => 1080],

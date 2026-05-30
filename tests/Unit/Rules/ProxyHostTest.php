@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Rules;
 
+use App\Proxy\Domain\Proxy;
 use App\Rules\ProxyHost;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -9,6 +10,18 @@ use Tests\TestCase;
 
 class ProxyHostTest extends TestCase
 {
+    #[DataProvider('validHosts')]
+    public function test_proxy_domain_accepts_valid_ip_addresses_and_hostnames(string $host): void
+    {
+        $this->assertTrue(Proxy::isValidHost($host));
+    }
+
+    #[DataProvider('invalidHosts')]
+    public function test_proxy_domain_rejects_invalid_hosts(string $host): void
+    {
+        $this->assertFalse(Proxy::isValidHost($host));
+    }
+
     #[DataProvider('validHosts')]
     public function test_it_accepts_valid_ip_addresses_and_domain_names(string $host): void
     {

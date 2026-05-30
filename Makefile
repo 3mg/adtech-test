@@ -8,7 +8,7 @@ all: down up install fresh build
 up:
 	cp -n .env.example .env || true
 	test ! -f wallet-service.config.example.json || cp -n wallet-service.config.example.json wallet-service.config.json
-	$(DC) up -d --build --wait
+	$(DC) up -d --build --wait --scale worker=4
 
 install:
 	$(APP) composer install
