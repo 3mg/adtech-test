@@ -6,6 +6,7 @@ use App\Http\Requests\StoreProxyRequest;
 use App\Http\Requests\UpdateProxyRequest;
 use App\Http\Resources\ProxyResource;
 use App\Models\Proxy;
+use App\Proxy\Application\CheckProxy;
 use App\Proxy\Domain\ProxyStatus;
 use App\Proxy\Domain\ProxyType;
 use Illuminate\Http\Request;
@@ -67,9 +68,9 @@ class ProxyController extends Controller
         return redirect()->route('proxies.index');
     }
 
-    public function check(Request $request, Proxy $proxy)
+    public function check(Request $request, Proxy $proxy, CheckProxy $checkProxy)
     {
-        // TODO
+        $checkProxy->handle($proxy->id);
 
         return redirect()->route('proxies.index');
     }

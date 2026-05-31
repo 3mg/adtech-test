@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Bus;
 #[Description('Check proxy availability')]
 class CheckProxiesCommand extends Command
 {
-    private const CHUNK_SIZE = 1000;
+    private const CHUNK_SIZE = 10;
 
     private const WAIT_TIMEOUT_SECONDS = 900;
 
@@ -24,6 +24,7 @@ class CheckProxiesCommand extends Command
     public function handle(): int
     {
         $lock = ProxyCheckLock::acquire();
+        $releaseOnExit = true;
 
         if (! $lock->get()) {
             $this->info('Previous proxy check is still running, skipping.');
@@ -36,7 +37,6 @@ class CheckProxiesCommand extends Command
             $total = (clone $query)->count();
 
             if ($total === 0) {
-                $lock->release();
                 $this->info('No proxies to check.');
 
                 return self::SUCCESS;
@@ -52,7 +52,6 @@ class CheckProxiesCommand extends Command
             });
 
             if ($jobs === []) {
-                $lock->release();
                 $this->info('No proxies to check.');
 
                 return self::SUCCESS;
@@ -63,10 +62,11 @@ class CheckProxiesCommand extends Command
                 ->finally([ProxyCheckLock::class, 'release'])
                 ->dispatch();
 
-            if (!$this->option('wait')) {
+            if (! $this->option('wait')) {
                 $this->info("Dispatched {$total} proxy checks in {$batch->totalJobs} chunks.");
 
-                $lock->release();
+                $releaseOnExit = false;
+
                 return self::SUCCESS;
             }
 
@@ -76,13 +76,12 @@ class CheckProxiesCommand extends Command
             $done = 0;
             $deadline = time() + self::WAIT_TIMEOUT_SECONDS;
 
-            while (!$batch->finished()) {
+            while (! $batch->finished()) {
                 $batch = Bus::findBatch($batch->id);
 
-                if (!$batch) {
+                if (! $batch) {
                     $this->error('Batch not found.');
 
-                    $lock->release();
                     return self::FAILURE;
                 }
 
@@ -94,7 +93,6 @@ class CheckProxiesCommand extends Command
                     $bar->clear();
                     $this->error('Timed out waiting for proxy check batch.');
 
-                    $lock->release();
                     return self::FAILURE;
                 }
 
@@ -107,16 +105,16 @@ class CheckProxiesCommand extends Command
             if ($batch->hasFailures()) {
                 $this->error("Checked {$batch->processedJobs()} proxies, {$batch->failedJobs} failed.");
 
-                $lock->release();
                 return self::FAILURE;
             }
 
             $this->info("Checked {$total} proxies in {$batch->processedJobs()} chunks.");
 
-            $lock->release();
             return self::SUCCESS;
         } finally {
-            $lock->release();
+            if ($releaseOnExit) {
+                $lock->release();
+            }
         }
     }
 }

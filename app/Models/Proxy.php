@@ -12,8 +12,6 @@ class Proxy extends Model
 {
     protected $table = 'proxies';
 
-    protected $hidden = ['unique_hash'];
-
     protected function casts(): array
     {
         return [

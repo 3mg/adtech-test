@@ -10,6 +10,7 @@ services:
     environment:
       APP_ENV: local
       DB_PORT: 3306
+      PROXY_CHECK_URL: http://proxy-check-target/
     depends_on:
       db:
         condition: service_healthy
@@ -57,25 +58,54 @@ services:
 
   worker:
     build: .
-    command: sh -c "until [ -f vendor/autoload.php ]; do sleep 1; done; php artisan queue:work --sleep=1 --tries=1 --timeout=15"
+    command: sh -c "until [ -f vendor/autoload.php ]; do sleep 1; done; until php artisan migrate:status >/dev/null 2>&1; do sleep 2; done; php artisan queue:work --sleep=1 --tries=1 --timeout=55"
     volumes:
       - .:/var/www/html
-      - ./.env.docker:/var/www/html/.env
       - vendor:/var/www/html/vendor
       - node_modules:/var/www/html/node_modules
     env_file:
-      - .env.docker
+      - .env
+    environment:
+      APP_ENV: local
+      DB_PORT: 3306
+      PROXY_CHECK_URL: http://proxy-check-target/
     depends_on:
-      mysql:
+      db:
         condition: service_healthy
+
+  scheduler:
+    build: .
+    command: sh -c "until [ -f vendor/autoload.php ]; do sleep 1; done; until php artisan migrate:status >/dev/null 2>&1; do sleep 2; done; php artisan schedule:work"
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
+    env_file:
+      - .env
+    environment:
+      APP_ENV: local
+      DB_PORT: 3306
+      PROXY_CHECK_URL: http://proxy-check-target/
+    depends_on:
+      db:
+        condition: service_healthy
+
+  proxy-check-target:
+    image: nginx:1.27-alpine
+    expose:
+      - "80"
 
   proxy-ok-1:
     image: vimagick/tinyproxy
+    volumes:
+      - ./docker/tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     expose:
       - "8888"
 
   proxy-ok-2:
     image: vimagick/tinyproxy
+    volumes:
+      - ./docker/tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     expose:
       - "8888"
 

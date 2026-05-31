@@ -18,18 +18,15 @@ return new class extends Migration
             $table->string('type')->default(ProxyType::Http->value);
             $table->string('host');
             $table->unsignedInteger('port');
-            $table->string('username')->nullable();
+            $table->string('username')->default('');
             $table->string('password')->nullable();
             $table->text('config')->nullable();
-            $table->string('unique_hash', 64)->storedAs(
-                "sha2(concat_ws('|', `host`, `port`, coalesce(`username`, ''), coalesce(`password`, ''), coalesce(`config`, '')), 256)"
-            );
             $table->string('status')->default(ProxyStatus::Unchecked->value);
             $table->timestamp('checked_at')->nullable();
             $table->timestamps();
 
             $table->index('status');
-            $table->unique('unique_hash');
+            $table->unique(['host', 'port', 'username']);
         });
     }
 

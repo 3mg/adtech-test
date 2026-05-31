@@ -7,6 +7,7 @@ use App\Http\Requests\StoreProxyRequest;
 use App\Http\Requests\UpdateProxyRequest;
 use App\Http\Resources\ProxyResource;
 use App\Models\Proxy;
+use App\Proxy\Application\CheckProxy;
 use App\Proxy\Domain\ProxyStatus;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -48,9 +49,9 @@ class ProxyController extends Controller
         return response()->noContent();
     }
 
-    public function check(Proxy $proxy): ProxyResource
+    public function check(Proxy $proxy, CheckProxy $checkProxy): ProxyResource
     {
-        // TODO
+        $checkProxy->handle($proxy->id);
 
         return ProxyResource::make($proxy->refresh());
     }

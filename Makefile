@@ -1,5 +1,6 @@
 DC := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 APP = $(DC) exec -T app
+TEST_ENV = -e APP_ENV=testing -e CACHE_STORE=array -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: -e DB_URL= -e QUEUE_CONNECTION=sync -e SESSION_DRIVER=array
 
 .PHONY: all up down install migrate seed fresh artisan test test-unit test-style build ensure-deps
 
@@ -37,7 +38,7 @@ ensure-deps:
 	$(DC) run --rm app sh -c "test -x vendor/bin/pint || composer install; node -e \"require('./node_modules/eslint/package.json')\" >/dev/null 2>&1 || npm ci"
 
 test-unit: ensure-deps
-	$(DC) run --rm app php artisan test --testsuite=Unit
+	$(DC) run --rm $(TEST_ENV) app php artisan test --testsuite=Unit
 
 test-style: ensure-deps
 	$(DC) run --rm app sh -c "vendor/bin/pint --test && npm run lint:check && npm run format:check && npm run types:check"
