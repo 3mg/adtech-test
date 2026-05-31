@@ -14,7 +14,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::redirect('/', '/proxies')->name('home');
 Route::resource('proxies', ProxyController::class)
     ->parameters(['proxies' => 'proxy'])
-    ->only(['index', 'show']);
+    ->only(['index']);
 
 Route::middleware('auth')->group(function () {
     Route::post('proxies/{proxy}/check', [ProxyController::class, 'check'])
@@ -32,25 +32,23 @@ Route::middleware('auth')->group(function () {
         ->name('proxies.destroy');
 });
 
-Route::prefix('api')->name('api.')->group(function () {
+Route::prefix('api')->middleware('auth:api')->name('api.')->group(function () {
     Route::apiResource('proxies', ApiProxyController::class)
         ->parameters(['proxies' => 'proxy'])
         ->only(['index', 'show']);
 
-    Route::middleware('auth')->group(function () {
-        Route::post('proxies', [ApiProxyController::class, 'store'])
-            ->middleware('can:create,'.Proxy::class)
-            ->name('proxies.store');
-        Route::put('proxies/{proxy}', [ApiProxyController::class, 'update'])
-            ->middleware('can:update,proxy')
-            ->name('proxies.update');
-        Route::delete('proxies/{proxy}', [ApiProxyController::class, 'destroy'])
-            ->middleware('can:delete,proxy')
-            ->name('proxies.destroy');
-        Route::post('proxies/{proxy}/check', [ApiProxyController::class, 'check'])
-            ->middleware('can:check,proxy')
-            ->name('proxies.check');
-    });
+    Route::post('proxies', [ApiProxyController::class, 'store'])
+        ->middleware('can:create,'.Proxy::class)
+        ->name('proxies.store');
+    Route::put('proxies/{proxy}', [ApiProxyController::class, 'update'])
+        ->middleware('can:update,proxy')
+        ->name('proxies.update');
+    Route::delete('proxies/{proxy}', [ApiProxyController::class, 'destroy'])
+        ->middleware('can:delete,proxy')
+        ->name('proxies.destroy');
+    Route::post('proxies/{proxy}/check', [ApiProxyController::class, 'check'])
+        ->middleware('can:check,proxy')
+        ->name('proxies.check');
 });
 
 require __DIR__.'/settings.php';

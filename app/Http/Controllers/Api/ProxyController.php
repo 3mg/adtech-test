@@ -20,7 +20,6 @@ class ProxyController extends Controller
             Proxy::query()
                 ->orderByRaw('status = ? desc', [ProxyStatus::Active->value])
                 ->orderByDesc('checked_at')
-                ->latest()
                 ->paginate()
         );
     }

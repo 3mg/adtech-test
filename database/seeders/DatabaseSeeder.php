@@ -13,6 +13,10 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
+    private const ADMIN_API_TOKEN = 'admin-api-token';
+
+    private const API_USER_API_TOKEN = 'api-user-token';
+
     /**
      * Seed the application's database.
      */
@@ -20,12 +24,25 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Admin',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password'),
-            'role' => 'ROLE_ADMIN',
-        ]);
+        User::query()->updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Admin',
+                'password' => Hash::make('password'),
+                'role' => 'ROLE_ADMIN',
+                'api_token_hash' => User::hashApiToken(self::ADMIN_API_TOKEN),
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'api_user@example.com'],
+            [
+                'name' => 'api_user',
+                'password' => Hash::make('password'),
+                'role' => 'ROLE_API',
+                'api_token_hash' => User::hashApiToken(self::API_USER_API_TOKEN),
+            ],
+        );
 
         $proxies = [
             ['type' => ProxyType::Http, 'host' => 'proxy-ok-1', 'port' => 8888],

@@ -4,22 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProxyRequest;
 use App\Http\Requests\UpdateProxyRequest;
-use App\Http\Resources\ProxyResource;
 use App\Models\Proxy;
 use App\Proxy\Application\CheckProxy;
 use App\Proxy\Domain\ProxyStatus;
 use App\Proxy\Domain\ProxyType;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ProxyController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $columns = ['id', 'type', 'host', 'port', 'status', 'checked_at'];
 
-        if (request()->user()?->isAdmin()) {
+        if ($request->user()?->isAdmin()) {
             $columns[] = 'username';
             $columns[] = 'config';
         }
@@ -32,43 +32,37 @@ class ProxyController extends Controller
             'proxies' => Proxy::query()
                 ->orderByRaw('status = ? desc', [ProxyStatus::Active->value])
                 ->orderByDesc('checked_at')
-                ->latest()
                 ->paginate(10, $columns),
         ]);
     }
 
-    public function create()
+    public function create(): RedirectResponse
     {
         return redirect()->route('proxies.index');
     }
 
-    public function store(StoreProxyRequest $request)
+    public function store(StoreProxyRequest $request): RedirectResponse
     {
         Proxy::create($request->validated());
 
         return redirect()->route('proxies.index');
     }
 
-    public function show(Proxy $proxy)
-    {
-        return ProxyResource::make($proxy);
-    }
-
-    public function update(UpdateProxyRequest $request, Proxy $proxy)
+    public function update(UpdateProxyRequest $request, Proxy $proxy): RedirectResponse
     {
         $proxy->update($request->validated());
 
         return redirect()->route('proxies.index');
     }
 
-    public function destroy(Proxy $proxy)
+    public function destroy(Proxy $proxy): RedirectResponse
     {
         $proxy->delete();
 
         return redirect()->route('proxies.index');
     }
 
-    public function check(Request $request, Proxy $proxy, CheckProxy $checkProxy)
+    public function check(Request $request, Proxy $proxy, CheckProxy $checkProxy): RedirectResponse
     {
         $checkProxy->handle($proxy->id);
 

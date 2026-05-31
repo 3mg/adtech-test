@@ -1,0 +1,207 @@
+openapi: 3.1.0
+info:
+  title: Adtech Proxy API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /api/proxies:
+    get:
+      summary: List proxies
+      tags: [Proxies]
+      responses:
+        '200':
+          description: Paginated proxy list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProxies'
+    post:
+      summary: Create proxy
+      tags: [Proxies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxyWrite'
+      responses:
+        '201':
+          description: Proxy created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/proxies/{proxy}:
+    parameters:
+      - $ref: '#/components/parameters/ProxyId'
+    get:
+      summary: Show proxy
+      tags: [Proxies]
+      responses:
+        '200':
+          description: Proxy details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyResponse'
+    put:
+      summary: Update proxy
+      tags: [Proxies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxyWrite'
+      responses:
+        '200':
+          description: Proxy updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      summary: Delete proxy
+      tags: [Proxies]
+      responses:
+        '204':
+          description: Proxy deleted.
+  /api/proxies/{proxy}/check:
+    parameters:
+      - $ref: '#/components/parameters/ProxyId'
+    post:
+      summary: Check proxy
+      tags: [Proxies]
+      responses:
+        '200':
+          description: Proxy checked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProxyResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    ProxyId:
+      name: proxy
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    ValidationError:
+      description: Validation failed.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message, errors]
+            properties:
+              message:
+                type: string
+              errors:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+  schemas:
+    ProxyType:
+      type: string
+      enum: [http, mtproxy, socks4, socks5]
+    ProxyStatus:
+      type: string
+      enum: [unchecked, active, auth_failed, dead]
+    Proxy:
+      type: object
+      required: [id, type, host, port, status, checked_at, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+        type:
+          $ref: '#/components/schemas/ProxyType'
+        host:
+          type: string
+        port:
+          type: integer
+          minimum: 1
+          maximum: 65535
+        username:
+          type: string
+          nullable: true
+          description: Present only for admin users.
+        config:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Present only for admin users.
+        status:
+          $ref: '#/components/schemas/ProxyStatus'
+        checked_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    ProxyWrite:
+      type: object
+      required: [type, host, port]
+      properties:
+        type:
+          $ref: '#/components/schemas/ProxyType'
+        host:
+          type: string
+          description: Valid IP address or hostname.
+        port:
+          type: integer
+          minimum: 1
+          maximum: 65535
+        username:
+          type: string
+          maxLength: 255
+          default: ''
+        password:
+          type: string
+          maxLength: 255
+          nullable: true
+        config:
+          type: object
+          nullable: true
+          additionalProperties: true
+    ProxyResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Proxy'
+    PaginatedProxies:
+      type: object
+      required: [data, links, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proxy'
+        links:
+          type: object
+          additionalProperties: true
+        meta:
+          type: object
+          additionalProperties: true

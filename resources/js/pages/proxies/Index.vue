@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -50,6 +50,7 @@ const isAdmin = computed(() => page.props.auth.user?.role === 'ROLE_ADMIN');
 const editing = ref<Proxy | null>(null);
 const checkingIds = ref(new Set<number>());
 const deletingId = ref<number | null>(null);
+let reloadTimer: ReturnType<typeof setInterval> | null = null;
 
 const form = useForm({
     type: props.proxyTypes[0] ?? '',
@@ -175,6 +176,20 @@ function paginationLabel(label: string): string {
         .replace('&laquo; Previous', 'Previous')
         .replace('Next &raquo;', 'Next');
 }
+
+onMounted(() => {
+    reloadTimer = setInterval(() => {
+        router.reload({
+            only: ['proxies'],
+        });
+    }, 60_000);
+});
+
+onUnmounted(() => {
+    if (reloadTimer) {
+        clearInterval(reloadTimer);
+    }
+});
 </script>
 
 <template>

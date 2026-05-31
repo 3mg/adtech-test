@@ -12,6 +12,11 @@ class Proxy extends Model
 {
     protected $table = 'proxies';
 
+    protected $attributes = [
+        'type' => 'http',
+        'status' => 'unchecked',
+    ];
+
     protected function casts(): array
     {
         return [
