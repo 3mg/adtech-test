@@ -2,7 +2,7 @@ DC := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" ||
 APP = $(DC) exec -T app
 TEST_ENV = -e APP_ENV=testing -e CACHE_STORE=array -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: -e DB_URL= -e QUEUE_CONNECTION=sync -e SESSION_DRIVER=array
 
-.PHONY: all up down install migrate seed fresh artisan test test-unit test-style build ensure-deps
+.PHONY: all up down install migrate seed fresh artisan check test test-unit test-style build ensure-deps
 
 all: down up install fresh build
 
@@ -27,6 +27,9 @@ fresh:
 
 artisan:
 	$(APP) php artisan $(cmd)
+
+check:
+	$(APP) php artisan proxies:check --wait
 
 down:
 	$(DC) down

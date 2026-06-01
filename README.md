@@ -1,27 +1,59 @@
-Проект сделан на основе laravel/vue-starter-kit (```laravel new adtech-test --using=laravel/vue-starter-kit```)
+# Adtech
 
-Фронтенд прокси находится в resources/pages/proxies , подключается через Inertia, остальной код это шаблон из starter-kit.
+Проект сделан на основе `laravel/vue-starter-kit`:
 
-Инфраструктура – docker-compose, команды для запуска добавлены в Makefile.
-
-## Запуск (должен быть установлен docker)
-
+```bash
+laravel new adtech-test --using=laravel/vue-starter-kit
 ```
+
+Фронтенд для прокси находится в `resources/js/pages/proxies` и подключается через Inertia. Остальной код в основном оставлен из starter kit.
+
+Инфраструктура описана в `docker-compose.yml`, основные команды запуска вынесены в `Makefile`.
+
+## Запуск
+
+Нужен установленный Docker.
+
+```bash
 cp .env.example .env
 make all
 ```
 
-По умолчанию сайт будет доступен тут http://localhost:8080
-OpenAPI UI для просмотра и тестов доступен тут http://localhost:8081
-API-токены из фикстур: admin-api-token для админа, api-user-token для простого пользователя
+После запуска:
 
-Для добавления / удаления / редактирования прокси нужно быть залогиненным под админом.
-При загрузке фикстур добавляется админ admin@example.com / password
+- приложение: http://localhost:8080
+- OpenAPI UI: http://localhost:8081
+- OpenAPI spec: http://localhost:8081/openapi.yaml
 
-Логика проверки прокси лежит в ```app/Proxy``` и изолирована для удобства дальнейшего масштабирования.
-В зависимости от типа прокси выбирается ProxyChecker (реализация ProxyCheckerInterface), таким образом можно 
-легко добавить новые типы прокси. Сейчас поддерживаются http, socks4/5 и mtproxy.
+## Доступы
 
-Команда ```proxies:check``` добавлена в Schedule с интервалом 5 минут без использования withoutOverlapping, потому что команда 
-только добавляет асинхронные jobs в очередь и завершает работу, стандартного withoutOverlapping недостаточно. 
-Для недопущения Overlapping необходимо контролировать что все jobs были выполнены, что делается внутри самой команды.
+При загрузке фикстур создаются пользователи:
+
+- админ: `admin@example.com` / `password`
+- API-пользователь: `api_user@example.com` / `password`
+
+API закрыт bearer-токенами:
+
+- админ: `admin-api-token`
+- API-пользователь: `api-user-token`
+
+Для добавления, удаления и редактирования прокси в веб-интерфейсе нужно войти под админом.
+
+## Прокси
+
+Логика проверки прокси лежит в `app/Proxy` и изолирована для дальнейшего масштабирования.
+
+В зависимости от типа прокси выбирается подходящий `ProxyChecker`, то есть реализация `ProxyCheckerInterface`. Сейчас поддерживаются:
+
+- `http`
+- `socks4`
+- `socks5`
+- `mtproxy`
+
+## Периодическая проверка
+
+Команда `proxies:check` добавлена в Laravel Schedule с интервалом 5 минут.
+
+Команда только добавляет асинхронные jobs в очередь и завершает работу, поэтому стандартного `withoutOverlapping` недостаточно. Чтобы не запускать пересекающиеся проверки, команда сама контролирует, что предыдущие jobs уже выполнены.
+
+Jobs исполняются четырьмя воркерами. Количество задаётся через `docker compose up --scale worker=4` в `Makefile`.
