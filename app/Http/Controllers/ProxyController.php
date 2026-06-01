@@ -30,6 +30,7 @@ class ProxyController extends Controller
                 ProxyType::cases()
             ),
             'proxies' => Proxy::query()
+                ->orderByRaw('status = ? desc', [ProxyStatus::Unchecked->value])
                 ->orderByRaw('status = ? desc', [ProxyStatus::Active->value])
                 ->orderByDesc('checked_at')
                 ->paginate(10, $columns),
